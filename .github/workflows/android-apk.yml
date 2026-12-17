@@ -45,11 +45,15 @@ jobs:
         run: ./gradlew :app:assembleDebug
 
       - name: Build Release APK (when signing secrets configured)
-        if: ${{ secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease
+        run: |
+          if [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ] && [ -f "${KEYSTORE_PATH:-my-upload-key.jks}" ]; then
+            ./gradlew :app:assembleRelease
+          else
+            echo "Skipping release APK (no signing keystore/secrets configured); using signed debug APK."
+          fi
 
       - name: Prepare APK File for Release
         run: |
@@ -68,7 +72,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish APK to GitHub Releases
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
