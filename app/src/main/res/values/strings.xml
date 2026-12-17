@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">مصحف المدينة</string>
+    <string name="widget_last_read_description">عرض آخر صفحة مقروءة من مصحف المدينة والانتقال إليها مباشرة</string>
+    <string name="widget_daily_verse_description">آية يومية ومتابعة هدف القراءة والحفظ</string>
+    <string name="widget_audio_description">تحكم سريع بتلاوة القرآن الكريم</string>
+    <string name="notification_channel_audio">تلاوة القرآن الكريم</string>
+    <string name="notification_channel_reminders">تذكيرات الورد والحفظ</string>
+</resources>

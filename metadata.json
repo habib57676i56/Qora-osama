@@ -1,0 +1,6 @@
+{
+  "name": "مصحف المدينة",
+  "description": "المصحف الشريف برواية حفص عن عاصم - مصحف المدينة المنورة مع التلاوة الصوتية والحفظ والتفسير والبحث",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Madinah Mushaf</string>
+    <string name="widget_last_read_description">View your last-read Madinah Mushaf page and resume reading</string>
+    <string name="widget_daily_verse_description">Daily Quran verse and reading/memorization progress</string>
+    <string name="widget_audio_description">Quick Quran audio recitation controls</string>
+    <string name="notification_channel_audio">Quran Audio Recitation</string>
+    <string name="notification_channel_reminders">Reading &amp; Memorization Reminders</string>
+</resources>
