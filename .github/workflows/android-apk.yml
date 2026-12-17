@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,24 +29,50 @@ jobs:
       - name: Ensure Gradle wrapper permissions
         run: chmod +x gradlew || true
 
+      - name: Generate Debug Keystore for CI Build
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Run Quran Verification Unit Tests
         run: ./gradlew :app:testDebugUnitTest --tests "com.example.QuranMetadataVerificationTest"
 
-      - name: Build Debug APK (Installable Ready)
+      - name: Build Installable APK
         run: ./gradlew :app:assembleDebug
 
-      - name: Build Release APK (if signing secrets provided)
-        continue-on-error: true
+      - name: Build Release APK (when signing secrets configured)
+        if: ${{ secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease
 
+      - name: Prepare APK File for Release
+        run: |
+          mkdir -p release_apks
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk "release_apks/MadinahMushaf-v1.0.${{ github.run_number }}.apk"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "release_apks/MadinahMushaf-v1.0.${{ github.run_number }}.apk"
+          fi
+
       - name: Upload Madinah Mushaf APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: madinah-mushaf-apk
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+          path: release_apks/*.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "مصحف المدينة المنورة v1.0.${{ github.run_number }}"
+          body: "ملف تثبيت تطبيق مصحف المدينة (APK) جاهز للتحميل والتثبيت على أجهزة أندرويد."
+          files: release_apks/*.apk
+          make_latest: true

@@ -46,6 +46,9 @@ class MadinahMushafApp : Application() {
         appScope.launch {
             syncRepository.ensureSeeded()
         }
+        appScope.launch {
+            ayahBoundsRepository.preloadDatabase()
+        }
     }
 
     private fun createNotificationChannels() {
